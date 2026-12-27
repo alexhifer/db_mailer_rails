@@ -13,6 +13,13 @@ Gem::Specification.new do |s|
   s.summary               = %q{Store mail templates in the database.}
   s.description           = %q{This gem allows you to store mail templates in the database.}
   s.license               = 'MIT'
+  s.homepage              = 'https://github.com/alexhifer/db_mailer_rails'
+
+  s.metadata = {
+    'source_code_uri' => 'https://github.com/alexhifer/db_mailer_rails',
+    'changelog_uri'   => 'https://github.com/alexhifer/db_mailer_rails/blob/master/CHANGELOG.md',
+    'bug_tracker_uri' => 'https://github.com/alexhifer/db_mailer_rails/issues'
+  }
 
   s.files         = `git ls-files -z`.split("\x0").reject do |f|
     f.match(%r{^(test|spec|features)/})
