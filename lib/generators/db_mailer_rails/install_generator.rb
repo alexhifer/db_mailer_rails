@@ -1,3 +1,4 @@
+require 'rails/generators'
 require 'rails/generators/base'
 require 'rails/generators/active_record'
 require 'active_support/core_ext/string'
