@@ -3,16 +3,16 @@
 ![Gem Version](https://badge.fury.io/rb/db_mailer_rails.svg)
 ![Build Status](https://github.com/alexhifer/db_mailer_rails/actions/workflows/ci.yml/badge.svg?branch=master)
 
-This gem allows you to store mail templates in the database.
+This gem allows you to store email templates in the database.
 
 db_mailer_rails works with **Rails 4.2 - 8.x** and **Ruby >= 2.4.2**. CI runs the tests on Rails 5.0 - 8.1.
 
-Capabilities:
+Features:
 
-* Sending mails with ActionMailer::MessageDelivery (#deliver_now and #deliver_later methods)
-* For replace values and logic in mail templates used Mustache
-* To insert mail templates, use the configuration file(*config/db_mailer_templates.yml*) and task(*rake db_mailer_rails:sync*)
-* Refactoring an existing project with sending mails is minimal
+* Emails are sent with ActionMailer::MessageDelivery (the `deliver_now` and `deliver_later` methods)
+* Mustache is used for variables and logic in email templates
+* Templates are added to the database from a configuration file (*config/db_mailer_templates.yml*) with a rake task (`rake db_mailer_rails:sync`)
+* An existing project that already sends emails needs only minimal changes
 
 ## Installation
 
@@ -26,75 +26,76 @@ And then execute:
 
     $ bundle install
 
-Next, you need to run the generator:
+Next, run the generator:
 
     $ rails g db_mailer_rails:install
 
-And also execute the created migration:
+Then run the generated migration:
 
     $ rake db:migrate
-    
-Syncing the configuration file(*config/db_mailer_templates.yml*) with database:
-    
+
+Finally, sync the configuration file (*config/db_mailer_templates.yml*) with the database:
+
     $ rake db_mailer_rails:sync
-    
+
 ## Usage
 
-##### A quick example of sending:
+##### Sending an email
 
 ```ruby
-HelloWorldDbMailer.build(OpenStruct.new(name: 'YourApp')).deliver_now
+app = Struct.new(:name).new('YourApp')
+HelloWorldDbMailer.build(app).deliver_now
 ```
 
-**HelloWorldDbMailer** - this is the inheritance class of DbMailerRails::Base. It provides a mechanism for searching and rendering a template. All db_mailers need to inherit from it. All db_mailers are in the app /db_mailers folder.
+**HelloWorldDbMailer** is a subclass of `DbMailerRails::Base`, which finds and renders the template. All db_mailers must inherit from `DbMailerRails::Base` and are stored in the *app/db_mailers* folder.
 
-##### A quick example of create db_mailer:
+##### Creating a db_mailer
 
-1. Create *app/db_mailers/test_db_mailer.rb* with content: 
-    ````ruby
+1. Create *app/db_mailers/test_db_mailer.rb* with the following content:
+    ```ruby
     class TestDbMailer < DbMailerRails::Base
       def fields
         super.merge(current_year: 'Current year')
       end
-      
+
       def current_year
         Time.current.year
       end
     end
-    ````
+    ```
 
-2. Add the following lines to *config/db_mailer_rails.yml*:
+2. Add the following lines to *config/db_mailer_templates.yml*:
     ```yaml
     TestDbMailer:
-      subject: This test email
+      subject: This is a test email
       from: Site <no-reply@example.com>
       to: User <user@example.com>
-      body: 'Hello, User! Current year is {{current_year}}'
+      body: 'Hello, User! The current year is {{current_year}}'
     ```
-    
-3. Run task:
+
+3. Run the task:
 
         $ rake db_mailer_rails:sync
-        
-4. Use db_mailer in your project:
-    
+
+4. Use the db_mailer in your project:
+
     ```ruby
     TestDbMailer.build.deliver_now
-    ````
-    
-##### Build db_mailer with several attributes:
+    ```
+
+##### Passing several attributes to a db_mailer
 
 ```ruby
 class TestDbMailer < DbMailerRails::Base
   attr_accessor :auth_token
-  
+
   delegate :name, :email, to: :object, prefix: :user
-  
+
   def build(object, **args)
     self.auth_token = args[:auth_token]
     super
   end
-  
+
   def fields
     super.merge(
       user_name: 'User name',
@@ -105,43 +106,42 @@ class TestDbMailer < DbMailerRails::Base
 end
 ```
 
-Sending a message with multiple attributes:
+Sending an email with several attributes:
 
 ```ruby
-TestDbMailer.build(current_user, auth_token: 'qwerty123')
+TestDbMailer.build(current_user, auth_token: 'qwerty123').deliver_now
 ```
 
-**current_user** - instance of User model with attributes *name* and *email*
+**current_user** is an instance of the User model with the *name* and *email* attributes.
 
-##### DbMailer layout
+##### Layout
 
-The default template is *app/views/layouts/mailer.html.erb*.
+The default layout is *app/views/layouts/mailer.html.erb*.
 
-To change the template for the db_mailer, you need to override method *layout* in your db_mailer:
+To use another layout, override the `layout` method in your db_mailer:
 
 ```ruby
 def layout
-  'custom_mail_template'
+  'custom_mail_layout'
 end
 ```
 
-##### Development of mail template editing module
+##### Building a template editor
 
-
-For the user to know what variables he can use in the template, you need helper *db_mailer_rails_fields_render*:
+If users can edit templates in your application, show them the available variables with the `db_mailer_rails_fields_render` helper:
 
 ```ruby
 db_mailer_rails_fields_render(template)
 ```
 
-**template** - instance of DbMailerTemplate
+**template** is an instance of DbMailerTemplate.
 
-This helper render:
+The helper renders:
 
 ```html
   <ul class="db_mailer__fields">
-    <li class="db_mailer__field"><span>{{user_name}}</span> - User name</li>
-    <li class="db_mailer__field"><span>{{user_email}}</span> - User e-mail</li>
+    <li class="db_mailer__field"><span class="db_mailer__field_name">{{user_name}}</span> - User name</li>
+    <li class="db_mailer__field"><span class="db_mailer__field_name">{{user_email}}</span> - User email</li>
   </ul>
 ```
 
@@ -149,7 +149,7 @@ This helper render:
 
 After checking out the repo, run `bundle` to install dependencies. Then, run `rake spec` to run the tests.
 
-To run the tests on another version of Rails, choose a file from the *gemfiles* folder:
+To run the tests with another version of Rails, choose a file from the *gemfiles* folder:
 
     $ BUNDLE_GEMFILE=gemfiles/Gemfile.rails-7.2-stable bundle install
     $ BUNDLE_GEMFILE=gemfiles/Gemfile.rails-7.2-stable bundle exec rspec
@@ -164,4 +164,4 @@ The gem is available as open source under the terms of the [MIT License](https:/
 
 ## Code of Conduct
 
-Everyone interacting in the **db_mailer_rails** project’s codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/[USERNAME]/db_mailer_rails/blob/master/CODE_OF_CONDUCT.md).
+Everyone interacting in the **db_mailer_rails** project’s codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/alexhifer/db_mailer_rails/blob/master/CODE_OF_CONDUCT.md).
