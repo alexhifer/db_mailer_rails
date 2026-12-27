@@ -1,4 +1,4 @@
-### 0.2.0 - unreleased
+### 0.2.0 - 2026-12-27
 
 * enhancements
   * Added support for Rails 6.1, 7.x and 8.x.
