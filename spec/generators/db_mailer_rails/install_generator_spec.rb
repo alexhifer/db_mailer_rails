@@ -40,7 +40,7 @@ RSpec.describe DbMailerRails::Generators::InstallGenerator, type: :generator do
       directory 'app' do
         directory 'models' do
           file 'db_mailer_template.rb' do
-            contains 'class DbMailerTemplate <'
+            contains "class DbMailerTemplate < #{Rails::VERSION::MAJOR >= 5 ? 'ApplicationRecord' : 'ActiveRecord::Base'}"
           end
         end
       end
@@ -57,6 +57,16 @@ RSpec.describe DbMailerRails::Generators::InstallGenerator, type: :generator do
         end
       end
     }
+  end
+
+  it 'creates a migration that can be loaded' do
+    file = Dir[File.join(destination_root, 'db/migrate/*_create_db_mailer_templates.rb')].first
+    content = File.read(file)
+
+    if Rails::VERSION::MAJOR >= 5
+      expect(content).to include("ActiveRecord::Migration[#{Rails::VERSION::MAJOR}.#{Rails::VERSION::MINOR}]")
+    end
+    expect { Module.new.module_eval(content) }.not_to raise_error
   end
 
   it 'copy migration' do

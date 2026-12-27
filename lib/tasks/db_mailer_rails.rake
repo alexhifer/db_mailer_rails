@@ -1,3 +1,4 @@
+require 'yaml'
 require 'db_mailer_rails'
 
 namespace :db_mailer_rails do
@@ -7,7 +8,9 @@ namespace :db_mailer_rails do
     mail_template_class = DbMailerRails.template_model_class.constantize
 
     config_path = Rails.root.join(DbMailerRails.sync_file_path).to_s
-    mail_templates_from_file = YAML.load_file(config_path)
+    # Since Psych 4 (Ruby 3.1) YAML.load_file does not allow aliases
+    load_method = YAML.respond_to?(:unsafe_load_file) ? :unsafe_load_file : :load_file
+    mail_templates_from_file = YAML.public_send(load_method, config_path)
 
     # Remove from database if not exist in configuration file
     mail_template_class.where('db_mailer_class NOT IN(?)', mail_templates_from_file.keys).delete_all

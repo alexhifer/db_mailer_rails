@@ -41,8 +41,8 @@ module DbMailerRails
 
       private
 
-      def rails5?
-        Rails.version.start_with? '5'
+      def rails5_or_newer?
+        Rails::VERSION::MAJOR >= 5
       end
 
       def sync_file_path

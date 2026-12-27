@@ -38,7 +38,7 @@ module DbMailerRails
     def add_inline_image(file_path)
       file = file_path.split('/').last
       image_path = Rails.root.join('app', 'assets', 'images', file_path)
-      attachments.inline[file] = File.read(image_path) if File.exists?(image_path)
+      attachments.inline[file] = File.binread(image_path) if File.exist?(image_path)
     end
 
     def layout

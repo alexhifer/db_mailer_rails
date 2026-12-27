@@ -21,7 +21,7 @@ module DbMailerRails
         end
 
         def model_superclass
-          rails5? ? 'ApplicationRecord' : 'ActiveRecord::Base'
+          rails5_or_newer? ? 'ApplicationRecord' : 'ActiveRecord::Base'
         end
       end
     end

@@ -3,7 +3,7 @@ module DbMailerRails
     module Helpers
       module MigrationHelper
         def migration_path
-          if Rails.version >= '5.0.3'
+          if Gem::Version.new(Rails.version) >= Gem::Version.new('5.0.3')
             db_migrate_path
           else
             'db/migrate'
@@ -15,7 +15,7 @@ module DbMailerRails
         end
 
         def migration_version
-          if rails5?
+          if rails5_or_newer?
             "[#{Rails::VERSION::MAJOR}.#{Rails::VERSION::MINOR}]"
           end
         end

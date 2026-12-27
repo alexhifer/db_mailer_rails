@@ -3,6 +3,8 @@
 
 # bundler config
 /.bundle/
+Gemfile.lock
+/gemfiles/*.lock
 
 /.yardoc
 /_yardoc/

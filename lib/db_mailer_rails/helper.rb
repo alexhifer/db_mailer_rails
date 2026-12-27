@@ -1,3 +1,5 @@
+require 'action_view'
+
 module DbMailerRails
   module Helper
     include ActionView::Helpers::TagHelper

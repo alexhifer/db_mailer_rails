@@ -6,7 +6,11 @@ require 'active_record/railtie'
 require 'action_controller/railtie'
 require 'action_mailer/railtie'
 require 'action_view/railtie'
-require 'sprockets/railtie'
+begin
+  require 'sprockets/railtie'
+rescue LoadError
+  # Since Rails 7 sprockets-rails is an optional dependency
+end
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.

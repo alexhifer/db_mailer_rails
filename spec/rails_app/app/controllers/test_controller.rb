@@ -1,3 +1,5 @@
+require 'ostruct'
+
 class TestController < ApplicationController
   def index
     @db_mailer_template = DbMailerTemplate.first

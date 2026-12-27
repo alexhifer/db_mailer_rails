@@ -1,3 +1,5 @@
+require 'ostruct'
+
 RSpec.describe DbMailerRails::Base, type: :mailer do
   describe '#build' do
     let(:template) { create(:db_mailer_template) }

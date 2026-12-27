@@ -1,3 +1,14 @@
+### 0.2.0 - unreleased
+
+* enhancements
+  * Added support for Rails 6.1, 7.x and 8.x.
+  * Added support for Ruby 3.x and 4.x.
+  * ActionMailer and ActionView are no longer loaded together with the gem.
+* bug fixes
+  * Inline images raised NoMethodError on Ruby 3.2+ (`File.exists?` was removed).
+  * On Rails 6+ the install generator created a migration without a version and a model not inherited from ApplicationRecord.
+  * `rake db_mailer_rails:sync` failed on Ruby 3.1+ if the sync file contained YAML aliases.
+
 ### 0.1.2 - 2020-04-22
 
 * enhancements

@@ -1,11 +1,11 @@
 ![DbMailerRails Logo](https://raw.github.com/alexhifer/db_mailer_rails/master/db_mailer_rails.png)
 
 ![Gem Version](https://badge.fury.io/rb/db_mailer_rails.svg)
-![Build Status](https://travis-ci.org/alexhifer/db_mailer_rails.svg?branch=master)
+![Build Status](https://github.com/alexhifer/db_mailer_rails/actions/workflows/ci.yml/badge.svg?branch=master)
 
 This gem allows you to store mail templates in the database.
 
-db_mailer_rails works with **Rails >= 4.1**
+db_mailer_rails works with **Rails 4.2 - 8.x** and **Ruby >= 2.4.2**. CI runs the tests on Rails 5.0 - 8.1.
 
 Capabilities:
 
@@ -148,6 +148,11 @@ This helper render:
 ## Development
 
 After checking out the repo, run `bundle` to install dependencies. Then, run `rake spec` to run the tests.
+
+To run the tests on another version of Rails, choose a file from the *gemfiles* folder:
+
+    $ BUNDLE_GEMFILE=gemfiles/Gemfile.rails-7.2-stable bundle install
+    $ BUNDLE_GEMFILE=gemfiles/Gemfile.rails-7.2-stable bundle exec rspec
 
 ## Contributing
 
